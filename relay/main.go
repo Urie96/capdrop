@@ -316,7 +316,11 @@ func (s *server) handleCreate(w http.ResponseWriter, r *http.Request) {
 	s.requests[key] = req
 	s.mu.Unlock()
 
-	writeJSON(w, http.StatusCreated, map[string]bool{"ok": true})
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"ok":          true,
+		"ttl_seconds": int(ttl.Seconds()),
+		"expires_at":  req.expiresAt.UTC().Format(time.RFC3339),
+	})
 }
 
 func validateSchema(in createRequest) error {
